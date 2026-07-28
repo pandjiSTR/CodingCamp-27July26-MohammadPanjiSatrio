@@ -282,12 +282,6 @@ function buildGreetingText(hour, name) {
    GreetingWidget — name management (Req 2.1–2.6)
    ============================================================= */
 
-/**
- * Validate a display name string.
- * Rejects strings longer than 50 characters.
- * @param {string} str
- * @returns {{ valid: boolean, error: string|null }}
- */
 function validateName(str) {
   if (str.length > 50) {
     return { valid: false, error: 'Name must be 50 characters or fewer.' };
@@ -295,25 +289,11 @@ function validateName(str) {
   return { valid: true, error: null };
 }
 
-/**
- * Read the stored display name from localStorage.
- * Returns "" when the key is missing or the stored value is not a string.
- * @returns {string}
- */
 function loadName() {
   const result = StorageService.get(STORAGE_KEYS.NAME, '');
   return typeof result === 'string' ? result : '';
 }
 
-/**
- * Validate and persist a display name.
- * - Trims whitespace from the input.
- * - Empty string after trim → removes the key from localStorage; returns { valid: true }.
- * - Non-empty string → validates with validateName; if invalid returns the error result;
- *   if valid persists the trimmed value and returns { valid: true }.
- * @param {string} name
- * @returns {{ valid: boolean, error: string|null }}
- */
 function saveName(name) {
   const trimmed = (name || '').trim();
   if (trimmed === '') {
@@ -328,59 +308,69 @@ function saveName(name) {
   return { valid: true, error: null };
 }
 
-/**
- * Wire up the name input field in the Greeting widget.
- * - Pre-fills #name-input with the saved name (if any).
- * - On #name-save click: saves the name; shows inline error on failure or clears error on success.
- * - On #name-input input event: clears the inline error message.
- */
-function initNameInput() {
-  const input   = document.getElementById('name-input');
-  const errorEl = document.getElementById('name-error');
-  const saveBtn = document.getElementById('name-save');
-
-  if (!input || !errorEl || !saveBtn) return;
-
-  // Pre-fill with any previously saved name
-  input.value = loadName();
-
-  saveBtn.addEventListener('click', function () {
-    const result = saveName(input.value);
-    if (!result.valid) {
-      errorEl.textContent = result.error;
-    } else {
-      errorEl.textContent = '';
-    }
-  });
-
-  input.addEventListener('input', function () {
-    errorEl.textContent = '';
-  });
-}
-
 /* =============================================================
-   GreetingWidget — clock interval and DOM assembly (Req 1.1, 1.2, 1.7)
+   GreetingWidget — clock interval, name toggle, auto-save (Req 1.1–1.7, 2.1–2.6)
+   Pattern: Revealing Module Pattern (IIFE)
    ============================================================= */
 const GreetingWidget = (function () {
   let intervalId = null;
+  let cachedName = '';
 
-  /**
-   * One clock tick: read the current time and update all greeting DOM nodes.
-   * Wrapped in try/catch — on error, shows fallback strings and logs the error.
-   */
+  function updateGreetingText() {
+    const greetEl = document.getElementById('greeting-text');
+    if (greetEl) {
+      greetEl.textContent = buildGreetingText(new Date().getHours(), cachedName);
+    }
+  }
+
+  function showNameEdit() {
+    const display = document.getElementById('name-display');
+    const edit = document.getElementById('name-edit');
+    const input = document.getElementById('name-input');
+    if (display) display.hidden = true;
+    if (edit) edit.hidden = false;
+    if (input) { input.value = cachedName; input.focus(); }
+  }
+
+  function showNameDisplay() {
+    const display = document.getElementById('name-display');
+    const edit = document.getElementById('name-edit');
+    const nameLabel = document.getElementById('greeting-name-display');
+    if (display) display.hidden = false;
+    if (edit) edit.hidden = true;
+    if (nameLabel && cachedName) {
+      nameLabel.textContent = ', ' + cachedName;
+    }
+  }
+
+  function handleNameSave() {
+    const input = document.getElementById('name-input');
+    const errorEl = document.getElementById('name-error');
+    if (!input) return;
+
+    const result = saveName(input.value);
+    if (!result.valid) {
+      if (errorEl) errorEl.textContent = result.error;
+      return;
+    }
+
+    if (errorEl) errorEl.textContent = '';
+    cachedName = (input.value || '').trim();
+    updateGreetingText();
+    showNameDisplay();
+  }
+
   function tick() {
     try {
-      const now     = new Date();
-      const timeEl  = document.getElementById('greeting-time');
-      const dateEl  = document.getElementById('greeting-date');
-      const greetEl = document.getElementById('greeting-text');
+      const now = new Date();
+      const timeEl = document.getElementById('greeting-time');
+      const dateEl = document.getElementById('greeting-date');
 
-      if (timeEl)  timeEl.textContent  = formatTime(now);
-      if (dateEl)  dateEl.textContent  = formatDate(now);
-      if (greetEl) greetEl.textContent = buildGreetingText(now.getHours(), loadName());
+      if (timeEl) timeEl.textContent = formatTime(now);
+      if (dateEl) dateEl.textContent = formatDate(now);
+      updateGreetingText();
     } catch (err) {
       console.warn('[GreetingWidget] tick() error:', err);
-      // Show fallback strings so the widget never goes blank
       const timeEl = document.getElementById('greeting-time');
       const dateEl = document.getElementById('greeting-date');
       if (timeEl) timeEl.textContent = '--:--:--';
@@ -388,18 +378,56 @@ const GreetingWidget = (function () {
     }
   }
 
-  /**
-   * Initialise the Greeting widget.
-   * - Runs an immediate first tick so the display is populated before 1 s elapses.
-   * - Starts a 1-second interval for subsequent ticks.
-   * - Wires the name input controls.
-   */
+  function initNameInput() {
+    const input = document.getElementById('name-input');
+    const errorEl = document.getElementById('name-error');
+    const editBtn = document.getElementById('name-edit-btn');
+
+    if (!input) return;
+
+    cachedName = loadName();
+
+    if (cachedName) {
+      showNameDisplay();
+      input.value = cachedName;
+    } else {
+      showNameEdit();
+    }
+
+    if (editBtn) {
+      editBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        showNameEdit();
+      });
+    }
+
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleNameSave();
+      }
+      if (e.key === 'Escape') {
+        if (cachedName) {
+          showNameDisplay();
+        }
+      }
+    });
+
+    input.addEventListener('blur', function () {
+      const trimmed = (input.value || '').trim();
+      if (trimmed !== cachedName) {
+        handleNameSave();
+      }
+    });
+
+    input.addEventListener('input', function () {
+      if (errorEl) errorEl.textContent = '';
+    });
+  }
+
   function init() {
-    // Immediate first tick — no blank clock on load
     tick();
-    // Update every second
     intervalId = setInterval(tick, 1000);
-    // Wire the name input / save button
     initNameInput();
   }
 

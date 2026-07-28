@@ -68,26 +68,31 @@
           <p id="greeting-text" class="greeting__message" aria-live="polite">
             Good Morning
           </p>
-          <div class="greeting__name-form">
-            <label for="name-input">Your name</label>
-            <div class="greeting__name-row">
-              <input
-                id="name-input"
-                class="greeting__name-input"
-                type="text"
-                placeholder="Enter your name"
-                maxlength="50"
-                autocomplete="name"
-                aria-describedby="name-error"
-              />
-              <button id="name-save" class="btn btn--primary" type="button">Save</button>
+          <div class="greeting__name-section">
+            <div class="greeting__name-display" id="name-display" hidden>
+              <span class="greeting__name-display-label" id="greeting-name-display"></span>
+              <button id="name-edit-btn" class="greeting__name-edit-btn" type="button" aria-label="Edit name">✏️</button>
             </div>
-            <span
-              id="name-error"
-              class="greeting__validation"
-              role="alert"
-              aria-live="assertive"
-            ></span>
+            <div class="greeting__name-edit" id="name-edit">
+              <label for="name-input" class="visually-hidden">Your name</label>
+              <div class="greeting__name-row">
+                <input
+                  id="name-input"
+                  class="greeting__name-input"
+                  type="text"
+                  placeholder="Enter your name"
+                  maxlength="50"
+                  autocomplete="name"
+                  aria-describedby="name-error"
+                />
+              </div>
+              <span
+                id="name-error"
+                class="greeting__validation"
+                role="alert"
+                aria-live="assertive"
+              ></span>
+            </div>
           </div>
       </section>
 
