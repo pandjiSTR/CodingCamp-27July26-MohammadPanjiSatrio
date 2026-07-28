@@ -769,9 +769,9 @@ var TodoWidget = (function () {
       var actions = document.createElement('div');
       actions.className = 'todo__item-actions';
       var editBtn = document.createElement('button');
-      editBtn.className = 'btn'; editBtn.textContent = 'Edit'; editBtn.dataset.action = 'edit';
+      editBtn.className = 'btn btn--icon'; editBtn.textContent = 'Edit'; editBtn.dataset.action = 'edit';
       var delBtn = document.createElement('button');
-      delBtn.className = 'btn'; delBtn.textContent = 'Delete'; delBtn.dataset.action = 'delete';
+      delBtn.className = 'btn btn--danger'; delBtn.textContent = 'Delete'; delBtn.dataset.action = 'delete';
       actions.appendChild(editBtn); actions.appendChild(delBtn);
       li.appendChild(cb); li.appendChild(span); li.appendChild(actions);
       el.appendChild(li);
@@ -967,13 +967,13 @@ const QuickLinksWidget = (function () {
 
     links.forEach(function (link) {
       var item = document.createElement('div');
-      item.className = 'link-item';
+      item.className = 'links__item';
       item.setAttribute('role', 'listitem');
       item.dataset.id = link.id;
 
       /* Open-link button */
       var linkBtn = document.createElement('button');
-      linkBtn.className = 'btn btn--link';
+      linkBtn.className = 'btn links__btn';
       linkBtn.textContent = link.label;
       linkBtn.dataset.action = 'open';
       linkBtn.dataset.id = link.id;
@@ -981,7 +981,7 @@ const QuickLinksWidget = (function () {
 
       /* Delete button */
       var delBtn = document.createElement('button');
-      delBtn.className = 'btn btn--icon btn--delete-link';
+      delBtn.className = 'btn links__delete-btn';
       delBtn.textContent = '\u2715';
       delBtn.dataset.action = 'delete';
       delBtn.dataset.id = link.id;
