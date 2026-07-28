@@ -421,6 +421,8 @@ const GreetingWidget = (function () {
       const trimmed = (input.value || '').trim();
       if (trimmed !== cachedName) {
         handleNameSave();
+      } else {
+        showNameDisplay();
       }
     });
 
@@ -469,37 +471,6 @@ function loadDuration() {
   return 1500;
 }
 
-/**
- * Validate and persist a new timer duration.
- * Delegates to TimerWidget.setDuration once that IIFE is defined.
- * Shows an inline error message in #duration-error when out of range.
- * Persists the value in minutes (not seconds) and calls reset() to refresh the display.
- * @param {number} minutes — must be in range [1, 120]
- */
-function setDuration(minutes) {
-  // Delegate to TimerWidget once it is available (defined further below)
-  if (typeof TimerWidget !== 'undefined' && TimerWidget.setDuration) {
-    TimerWidget.setDuration(minutes);
-    return;
-  }
-
-  const errorEl = document.getElementById('duration-error');
-
-  if (minutes < 1 || minutes > 120) {
-    if (errorEl) {
-      errorEl.setAttribute('role', 'alert');
-      errorEl.textContent = 'Duration must be between 1 and 120 minutes.';
-    }
-    return;
-  }
-
-  if (errorEl) {
-    errorEl.textContent = '';
-  }
-
-  StorageService.set(STORAGE_KEYS.TIMER_DURATION, minutes);
-}
-
 /* =============================================================
    TimerWidget — state machine: IDLE | RUNNING | PAUSED
    Requirements: 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 4.1–4.5
@@ -521,9 +492,11 @@ const TimerWidget = (function () {
      updateDisplay — push the current remainingSeconds into #timer-display
      ------------------------------------------------------------------ */
   function updateDisplay() {
-    const el = document.getElementById('timer-display');
+    var el = document.getElementById('timer-display');
     if (el) {
       el.textContent = formatTimer(remainingSeconds);
+      el.classList.toggle('timer__display--running', state === STATE.RUNNING);
+      el.classList.toggle('timer__display--complete', remainingSeconds <= 0 && state === STATE.IDLE);
     }
   }
 
@@ -785,7 +758,13 @@ var TodoWidget = (function () {
     var el = document.getElementById('task-list');
     if (!el) return;
     el.textContent = '';
-    if (tasks.length === 0) return;
+    if (tasks.length === 0) {
+      var emptyMsg = document.createElement('li');
+      emptyMsg.className = 'todo__empty';
+      emptyMsg.textContent = 'No tasks yet. Add one above!';
+      el.appendChild(emptyMsg);
+      return;
+    }
     var sorted = getSortedView(tasks, sortOption);
     for (var i = 0; i < sorted.length; i++) {
       var task = sorted[i];
@@ -887,7 +866,9 @@ var TodoWidget = (function () {
             if (ev.key === 'Enter') { ev.preventDefault(); editTask(id, inp2.value); }
             else if (ev.key === 'Escape') { tasks = loadTasks(); renderTaskList(); }
           });
-          inp2.addEventListener('blur', function () { setTimeout(function () { editTask(id, inp2.value); }, 150); });
+          inp2.addEventListener('blur', function () {
+            editTask(id, inp2.value);
+          });
         }
       });
     }
@@ -905,20 +886,6 @@ var TodoWidget = (function () {
 const QuickLinksWidget = (function () {
   var MAX_LINKS = 20;
   var links = [];
-
-  /* ------------------------------------------------------------------
-     generateId — UUID v4 via crypto.randomUUID with fallback
-     ------------------------------------------------------------------ */
-  function generateId() {
-    if (window.crypto && typeof crypto.randomUUID === 'function') {
-      return crypto.randomUUID();
-    }
-    /* Fallback for older environments */
-    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
-      var r = Math.random() * 16 | 0;
-      return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
-    });
-  }
 
   /* ------------------------------------------------------------------
      validateLabel — empty check (Req 8.1, 8.3)
@@ -996,6 +963,14 @@ const QuickLinksWidget = (function () {
 
     /* Clear existing items — textContent never innerHTML */
     listEl.textContent = '';
+
+    if (links.length === 0) {
+      var emptyMsg = document.createElement('div');
+      emptyMsg.className = 'links__empty';
+      emptyMsg.textContent = 'No links yet. Add one above!';
+      listEl.appendChild(emptyMsg);
+      return;
+    }
 
     links.forEach(function (link) {
       var item = document.createElement('div');

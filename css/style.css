@@ -193,7 +193,7 @@ a:hover {
 }
 
 /* -------------------------------------------------------------
-   5. Typography scale
+   6. Typography scale
    ------------------------------------------------------------- */
 h1 { font-size: var(--font-size-3xl); font-weight: var(--font-weight-bold);    line-height: var(--line-height-tight); }
 h2 { font-size: var(--font-size-2xl); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); }
@@ -209,7 +209,7 @@ h6 { font-size: var(--font-size-sm);   font-weight: var(--font-weight-medium);  
 }
 
 /* -------------------------------------------------------------
-   6. App shell — header and main page layout
+   7. App shell — header and main page layout
    ------------------------------------------------------------- */
 .app-header {
   position: sticky;
@@ -242,7 +242,7 @@ h6 { font-size: var(--font-size-sm);   font-weight: var(--font-weight-medium);  
 }
 
 /* -------------------------------------------------------------
-   7. Responsive Grid Layout (Req 12.2: 320px – 1920px)
+   8. Responsive Grid Layout (Req 12.2: 320px – 1920px)
    ------------------------------------------------------------- */
 
 /* Mobile-first base: single column (320px+) */
@@ -301,7 +301,7 @@ h6 { font-size: var(--font-size-sm);   font-weight: var(--font-weight-medium);  
 }
 
 /* -------------------------------------------------------------
-   8. Widget card / panel base  (Req 12.3)
+   9. Widget card / panel base  (Req 12.3)
       Each widget is a distinct bounded card region
    ------------------------------------------------------------- */
 .widget {
@@ -337,7 +337,7 @@ h6 { font-size: var(--font-size-sm);   font-weight: var(--font-weight-medium);  
 #quick-links { grid-area: quick-links; }
 
 /* -------------------------------------------------------------
-   9. Greeting Widget — #greeting
+   10. Greeting Widget — #greeting
    ------------------------------------------------------------- */
 #greeting .greeting__clock {
   font-size: var(--font-size-3xl);
@@ -425,7 +425,7 @@ h6 { font-size: var(--font-size-sm);   font-weight: var(--font-weight-medium);  
 }
 
 /* -------------------------------------------------------------
-   10. Timer Widget — #timer
+   11. Timer Widget — #timer
    ------------------------------------------------------------- */
 #timer .timer__display {
   font-size: var(--font-size-3xl);
@@ -492,7 +492,7 @@ h6 { font-size: var(--font-size-sm);   font-weight: var(--font-weight-medium);  
 }
 
 /* -------------------------------------------------------------
-   11. Todo Widget — #todo
+   12. Todo Widget — #todo
    ------------------------------------------------------------- */
 #todo .todo__add-form {
   display: flex;
@@ -642,7 +642,7 @@ h6 { font-size: var(--font-size-sm);   font-weight: var(--font-weight-medium);  
 }
 
 /* -------------------------------------------------------------
-   12. Quick Links Widget — #quick-links
+   13. Quick Links Widget — #quick-links
    ------------------------------------------------------------- */
 #quick-links .links__add-form {
   display: flex;
@@ -769,7 +769,7 @@ h6 { font-size: var(--font-size-sm);   font-weight: var(--font-weight-medium);  
 }
 
 /* -------------------------------------------------------------
-   13. Shared Button Styles
+   14. Shared Button Styles
    ------------------------------------------------------------- */
 .btn {
   display: inline-flex;
@@ -842,7 +842,7 @@ h6 { font-size: var(--font-size-sm);   font-weight: var(--font-weight-medium);  
 }
 
 /* -------------------------------------------------------------
-   14. Theme Toggle Button (Req 9.1, 9.5)
+   15. Theme Toggle Button (Req 9.1, 9.5)
    ------------------------------------------------------------- */
 .theme-toggle {
   display: inline-flex;
@@ -872,7 +872,7 @@ h6 { font-size: var(--font-size-sm);   font-weight: var(--font-weight-medium);  
 }
 
 /* -------------------------------------------------------------
-   15. Toast notification (Req 10.5)
+   16. Toast notification (Req 10.5)
    ------------------------------------------------------------- */
 .toast-container {
   position: fixed;
@@ -915,7 +915,7 @@ h6 { font-size: var(--font-size-sm);   font-weight: var(--font-weight-medium);  
 }
 
 /* -------------------------------------------------------------
-   16. Validation / alert messages
+   17. Validation / alert messages
    ------------------------------------------------------------- */
 [role="alert"] {
   font-size: var(--font-size-xs);
@@ -930,7 +930,7 @@ h6 { font-size: var(--font-size-sm);   font-weight: var(--font-weight-medium);  
 }
 
 /* -------------------------------------------------------------
-   17. Responsive fine-tuning for narrow viewports (320px+)
+   18. Responsive fine-tuning for narrow viewports (320px+)
    ------------------------------------------------------------- */
 @media (max-width: 480px) {
   .app-header {
@@ -966,7 +966,7 @@ h6 { font-size: var(--font-size-sm);   font-weight: var(--font-weight-medium);  
 }
 
 /* -------------------------------------------------------------
-   18. Utility classes
+   19. Utility classes
    ------------------------------------------------------------- */
 .visually-hidden {
   position: absolute;
@@ -981,7 +981,7 @@ h6 { font-size: var(--font-size-sm);   font-weight: var(--font-weight-medium);  
 }
 
 /* -------------------------------------------------------------
-   19. Footer
+   20. Footer
    ------------------------------------------------------------- */
 .app-footer {
   text-align: center;
@@ -994,16 +994,7 @@ h6 { font-size: var(--font-size-sm);   font-weight: var(--font-weight-medium);  
 }
 
 /* -------------------------------------------------------------
-   20. Greeting name row — horizontal input + button
-   ------------------------------------------------------------- */
-#greeting .greeting__name-row {
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
-}
-
-/* -------------------------------------------------------------
-   21. Print styles — minimal, hides interactive chrome
+   20. Print styles — minimal, hides interactive chrome
    ------------------------------------------------------------- */
 @media print {
   .app-header,
