@@ -369,14 +369,7 @@ h6 { font-size: var(--font-size-sm);   font-weight: var(--font-weight-medium);  
 #greeting .greeting__name-display {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-}
-
-#greeting .greeting__name-display-label {
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text);
-  transition: color var(--transition-theme);
+  justify-content: flex-end;
 }
 
 #greeting .greeting__name-edit-btn {
@@ -386,15 +379,20 @@ h6 { font-size: var(--font-size-sm);   font-weight: var(--font-weight-medium);  
   font-size: var(--font-size-sm);
   padding: var(--space-1);
   border-radius: var(--radius-sm);
-  opacity: 0.6;
+  opacity: 0.5;
   transition: opacity var(--transition-base), background-color var(--transition-base);
   line-height: 1;
 }
 
-#greeting .greeting__name-edit-btn:hover,
-#greeting .greeting__name-edit-btn:focus-visible {
+#greeting .greeting__name-edit-btn:hover {
   opacity: 1;
   background-color: var(--color-bg);
+}
+
+#greeting .greeting__name-edit-btn:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 #greeting .greeting__name-edit {

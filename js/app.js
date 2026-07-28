@@ -283,7 +283,10 @@ function buildGreetingText(hour, name) {
    ============================================================= */
 
 function validateName(str) {
-  if (str.length > 50) {
+  if (!str || str.trim().length === 0) {
+    return { valid: false, error: 'Name cannot be empty.' };
+  }
+  if (str.trim().length > 50) {
     return { valid: false, error: 'Name must be 50 characters or fewer.' };
   }
   return { valid: true, error: null };
@@ -329,18 +332,14 @@ const GreetingWidget = (function () {
     const input = document.getElementById('name-input');
     if (display) display.hidden = true;
     if (edit) edit.hidden = false;
-    if (input) { input.value = cachedName; input.focus(); }
+    if (input) { input.value = cachedName; input.focus(); input.select(); }
   }
 
   function showNameDisplay() {
     const display = document.getElementById('name-display');
     const edit = document.getElementById('name-edit');
-    const nameLabel = document.getElementById('greeting-name-display');
     if (display) display.hidden = false;
     if (edit) edit.hidden = true;
-    if (nameLabel && cachedName) {
-      nameLabel.textContent = ', ' + cachedName;
-    }
   }
 
   function handleNameSave() {
@@ -357,7 +356,12 @@ const GreetingWidget = (function () {
     if (errorEl) errorEl.textContent = '';
     cachedName = (input.value || '').trim();
     updateGreetingText();
-    showNameDisplay();
+
+    if (cachedName) {
+      showNameDisplay();
+    } else {
+      showNameEdit();
+    }
   }
 
   function tick() {

@@ -70,22 +70,19 @@
           </p>
           <div class="greeting__name-section">
             <div class="greeting__name-display" id="name-display" hidden>
-              <span class="greeting__name-display-label" id="greeting-name-display"></span>
               <button id="name-edit-btn" class="greeting__name-edit-btn" type="button" aria-label="Edit name">✏️</button>
             </div>
             <div class="greeting__name-edit" id="name-edit">
               <label for="name-input" class="visually-hidden">Your name</label>
-              <div class="greeting__name-row">
-                <input
-                  id="name-input"
-                  class="greeting__name-input"
-                  type="text"
-                  placeholder="Enter your name"
-                  maxlength="50"
-                  autocomplete="name"
-                  aria-describedby="name-error"
-                />
-              </div>
+              <input
+                id="name-input"
+                class="greeting__name-input"
+                type="text"
+                placeholder="Enter your name"
+                maxlength="50"
+                autocomplete="name"
+                aria-describedby="name-error"
+              />
               <span
                 id="name-error"
                 class="greeting__validation"
