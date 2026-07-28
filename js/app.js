@@ -195,17 +195,7 @@ const ThemeService = (function () {
   return { load, save, apply, toggle };
 })();
 
-/* =============================================================
-   Theme-toggle button wiring
-   ============================================================= */
-document.addEventListener('DOMContentLoaded', function () {
-  const themeToggleBtn = document.getElementById('theme-toggle');
-  if (themeToggleBtn) {
-    themeToggleBtn.addEventListener('click', function () {
-      ThemeService.toggle();
-    });
-  }
-});
+
 
 /* =============================================================
    GreetingWidget — pure functions (Req 1.1–1.7)
@@ -692,12 +682,500 @@ const TimerWidget = (function () {
   };
 })();
 
-/* Wire GreetingWidget on DOMContentLoaded (Req 1.1, 1.2, 1.7) */
-document.addEventListener('DOMContentLoaded', function () {
-  GreetingWidget.init();
-});
 
-/* Wire TimerWidget on DOMContentLoaded */
+
+
+
+/* =============================================================
+   TodoWidget — task CRUD, sort, duplicate check (Req 5-7)
+   ============================================================= */
+function generateId() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+    var r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+}
+function normalizeText(str) { return str.trim().toLowerCase(); }
+
+var TodoWidget = (function () {
+  var tasks = [];
+  var sortOption = 'default';
+
+  function isDuplicate(text, excludeId) {
+    var norm = normalizeText(text);
+    for (var i = 0; i < tasks.length; i++) {
+      if (excludeId && tasks[i].id === excludeId) continue;
+      if (normalizeText(tasks[i].text) === norm) return true;
+    }
+    return false;
+  }
+
+  function getSortedView(arr, sort) {
+    var copy = arr.slice();
+    if (sort === 'alpha') {
+      copy.sort(function (a, b) { return normalizeText(a.text).localeCompare(normalizeText(b.text)); });
+    } else if (sort === 'completed-last') {
+      copy.sort(function (a, b) {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1;
+        return a.createdAt - b.createdAt;
+      });
+    } else {
+      copy.sort(function (a, b) { return a.createdAt - b.createdAt; });
+    }
+    return copy;
+  }
+
+  function saveTasks(t) {
+    try { StorageService.set(STORAGE_KEYS.TASKS, t); }
+    catch (err) { if (err && err.type === 'StorageQuotaError') Toast.warn('Storage full — changes may not be saved.'); }
+  }
+
+  function loadTasks() {
+    var data = StorageService.get(STORAGE_KEYS.TASKS, []);
+    if (!Array.isArray(data)) return [];
+    return data.filter(function (item) {
+      return item && typeof item.id === 'string' && item.id.length > 0 &&
+        typeof item.text === 'string' && item.text.trim().length > 0 && item.text.length <= 200 &&
+        typeof item.completed === 'boolean' &&
+        typeof item.createdAt === 'number' && isFinite(item.createdAt);
+    });
+  }
+
+  function loadSort() {
+    var s = StorageService.get(STORAGE_KEYS.SORT, 'default');
+    return ['default','alpha','completed-last'].indexOf(s) !== -1 ? s : 'default';
+  }
+
+  function saveSort(o) { StorageService.set(STORAGE_KEYS.SORT, o); }
+
+  function renderTaskList() {
+    var el = document.getElementById('task-list');
+    if (!el) return;
+    el.textContent = '';
+    if (tasks.length === 0) return;
+    var sorted = getSortedView(tasks, sortOption);
+    for (var i = 0; i < sorted.length; i++) {
+      var task = sorted[i];
+      var li = document.createElement('li');
+      li.className = 'todo__item';
+      li.dataset.id = task.id;
+      var cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.className = 'todo__item-checkbox'; cb.checked = task.completed;
+      cb.setAttribute('aria-label', 'Mark task as done');
+      var span = document.createElement('span');
+      span.className = 'todo__item-text' + (task.completed ? ' completed' : '');
+      span.textContent = task.text;
+      var actions = document.createElement('div');
+      actions.className = 'todo__item-actions';
+      var editBtn = document.createElement('button');
+      editBtn.className = 'btn'; editBtn.textContent = 'Edit'; editBtn.dataset.action = 'edit';
+      var delBtn = document.createElement('button');
+      delBtn.className = 'btn'; delBtn.textContent = 'Delete'; delBtn.dataset.action = 'delete';
+      actions.appendChild(editBtn); actions.appendChild(delBtn);
+      li.appendChild(cb); li.appendChild(span); li.appendChild(actions);
+      el.appendChild(li);
+    }
+  }
+
+  function showError(msg) {
+    var el = document.getElementById('task-error');
+    if (el) { el.setAttribute('role', 'alert'); el.textContent = msg; }
+  }
+  function clearError() {
+    var el = document.getElementById('task-error');
+    if (el) el.textContent = '';
+  }
+
+  function addTask(text) {
+    var t = (text || '').trim();
+    if (t === '') { showError('Task cannot be empty.'); return { valid: false }; }
+    if (t.length > 200) { showError('Task must be 200 characters or fewer.'); return { valid: false }; }
+    if (isDuplicate(t)) { showError('A task with this name already exists.'); return { valid: false }; }
+    clearError();
+    tasks.unshift({ id: generateId(), text: t, completed: false, createdAt: Date.now() });
+    saveTasks(tasks); renderTaskList();
+    return { valid: true };
+  }
+
+  function editTask(id, newText) {
+    var t = (newText || '').trim();
+    if (t === '') { showError('Task cannot be empty.'); return { valid: false }; }
+    if (t.length > 200) { showError('Task must be 200 characters or fewer.'); return { valid: false }; }
+    if (isDuplicate(t, id)) { showError('A task with this name already exists.'); return { valid: false }; }
+    clearError();
+    for (var i = 0; i < tasks.length; i++) { if (tasks[i].id === id) { tasks[i].text = t; break; } }
+    saveTasks(tasks); renderTaskList();
+    return { valid: true };
+  }
+
+  function deleteTask(id) {
+    tasks = tasks.filter(function (t) { return t.id !== id; });
+    saveTasks(tasks); renderTaskList();
+  }
+
+  function toggleComplete(id) {
+    for (var i = 0; i < tasks.length; i++) { if (tasks[i].id === id) { tasks[i].completed = !tasks[i].completed; break; } }
+    saveTasks(tasks); renderTaskList();
+  }
+
+  function setSort(o) { sortOption = o; saveSort(o); renderTaskList(); }
+
+  function init() {
+    tasks = loadTasks();
+    sortOption = loadSort();
+    renderTaskList();
+    var sel = document.getElementById('sort-select');
+    if (sel) { sel.value = sortOption; sel.addEventListener('change', function () { setSort(sel.value); }); }
+    var btn = document.getElementById('task-add');
+    var inp = document.getElementById('task-input');
+    var err = document.getElementById('task-error');
+    if (btn && inp) {
+      btn.addEventListener('click', function () { addTask(inp.value); inp.value = ''; });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { addTask(inp.value); inp.value = ''; } });
+    }
+    if (inp && err) { inp.addEventListener('input', function () { err.textContent = ''; }); }
+    var list = document.getElementById('task-list');
+    if (list) {
+      list.addEventListener('click', function (e) {
+        var t = e.target; var item = t.closest('.todo__item'); if (!item) return;
+        var id = item.dataset.id;
+        if (t.type === 'checkbox') { toggleComplete(id); return; }
+        var act = t.dataset ? t.dataset.action : null;
+        if (act === 'delete') { deleteTask(id); }
+        else if (act === 'edit') {
+          var task = tasks.filter(function (x) { return x.id === id; })[0];
+          if (!task) return;
+          var span = item.querySelector('.todo__item-text');
+          if (!span) return;
+          var inp2 = document.createElement('input');
+          inp2.type = 'text'; inp2.className = 'todo__item-edit-input'; inp2.value = task.text; inp2.maxLength = 200;
+          span.parentNode.replaceChild(inp2, span); inp2.focus(); inp2.select();
+          inp2.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter') { ev.preventDefault(); editTask(id, inp2.value); }
+            else if (ev.key === 'Escape') { tasks = loadTasks(); renderTaskList(); }
+          });
+          inp2.addEventListener('blur', function () { setTimeout(function () { editTask(id, inp2.value); }, 150); });
+        }
+      });
+    }
+  }
+
+  return { init: init, addTask: addTask, editTask: editTask, deleteTask: deleteTask, toggleComplete: toggleComplete, setSort: setSort, loadTasks: loadTasks, saveTasks: saveTasks, loadSort: loadSort };
+})();
+
+
+
+/* =============================================================
+   QuickLinksWidget — link management (Req 8.1–8.10)
+   Pattern: Revealing Module Pattern (IIFE)
+   ============================================================= */
+const QuickLinksWidget = (function () {
+  var MAX_LINKS = 20;
+  var links = [];
+
+  /* ------------------------------------------------------------------
+     generateId — UUID v4 via crypto.randomUUID with fallback
+     ------------------------------------------------------------------ */
+  function generateId() {
+    if (window.crypto && typeof crypto.randomUUID === 'function') {
+      return crypto.randomUUID();
+    }
+    /* Fallback for older environments */
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+      var r = Math.random() * 16 | 0;
+      return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     validateLabel — empty check (Req 8.1, 8.3)
+     @param {string} str
+     @returns {{ valid: boolean, error: string|null }}
+     ------------------------------------------------------------------ */
+  function validateLabel(str) {
+    var trimmed = (str || '').trim();
+    if (trimmed === '') {
+      return { valid: false, error: 'Label is required.' };
+    }
+    return { valid: true, error: null };
+  }
+
+  /* ------------------------------------------------------------------
+     validateUrl — must start with http:// or https:// (Req 8.1, 8.4)
+     @param {string} str
+     @returns {{ valid: boolean, error: string|null }}
+     ------------------------------------------------------------------ */
+  function validateUrl(str) {
+    var trimmed = (str || '').trim();
+    if (!/^https?:\/\//i.test(trimmed)) {
+      return { valid: false, error: 'Please enter a valid URL starting with http:// or https://.' };
+    }
+    return { valid: true, error: null };
+  }
+
+  /* ------------------------------------------------------------------
+     loadLinks — read from localStorage, validate per item (Req 8.9, 8.10)
+     Drops items that fail validation (id non-empty, label 1-50, url http/https).
+     @returns {Link[]}
+     ------------------------------------------------------------------ */
+  function loadLinks() {
+    var raw = StorageService.get(STORAGE_KEYS.LINKS, []);
+    if (!Array.isArray(raw)) {
+      console.warn('[QuickLinksWidget] stored links is not an array — returning empty list');
+      return [];
+    }
+    var valid = raw.filter(function (item) {
+      if (!item || typeof item !== 'object') return false;
+      if (typeof item.id !== 'string' || item.id === '') return false;
+      if (typeof item.label !== 'string' || item.label.trim() === '' || item.label.length > 50) return false;
+      if (typeof item.url !== 'string' || !/^https?:\/\//i.test(item.url)) return false;
+      return true;
+    });
+    if (valid.length !== raw.length) {
+      console.warn('[QuickLinksWidget] some links were dropped during validation');
+    }
+    return valid;
+  }
+
+  /* ------------------------------------------------------------------
+     saveLinks — persist via StorageService, catch StorageQuotaError (Req 8.8)
+     @param {Link[]} linksToSave
+     ------------------------------------------------------------------ */
+  function saveLinks(linksToSave) {
+    try {
+      StorageService.set(STORAGE_KEYS.LINKS, linksToSave);
+    } catch (err) {
+      if (err && err.type === 'StorageQuotaError') {
+        Toast.warn('Storage full — changes may not be saved.');
+      } else {
+        console.warn('[QuickLinksWidget] saveLinks() error:', err);
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     renderLinkList — build DOM for all links (Req 8.2, 8.5, 8.6, 8.7)
+     Each link renders as a button to open and a delete button.
+     ------------------------------------------------------------------ */
+  function renderLinkList() {
+    var listEl = document.getElementById('link-list');
+    if (!listEl) return;
+
+    /* Clear existing items — textContent never innerHTML */
+    listEl.textContent = '';
+
+    links.forEach(function (link) {
+      var item = document.createElement('div');
+      item.className = 'link-item';
+      item.setAttribute('role', 'listitem');
+      item.dataset.id = link.id;
+
+      /* Open-link button */
+      var linkBtn = document.createElement('button');
+      linkBtn.className = 'btn btn--link';
+      linkBtn.textContent = link.label;
+      linkBtn.dataset.action = 'open';
+      linkBtn.dataset.id = link.id;
+      linkBtn.setAttribute('type', 'button');
+
+      /* Delete button */
+      var delBtn = document.createElement('button');
+      delBtn.className = 'btn btn--icon btn--delete-link';
+      delBtn.textContent = '\u2715';
+      delBtn.dataset.action = 'delete';
+      delBtn.dataset.id = link.id;
+      delBtn.setAttribute('type', 'button');
+      delBtn.setAttribute('aria-label', 'Delete link: ' + link.label);
+
+      item.appendChild(linkBtn);
+      item.appendChild(delBtn);
+      listEl.appendChild(item);
+    });
+
+    updateAddButtonState();
+  }
+
+  /* ------------------------------------------------------------------
+     updateAddButtonState — disable Add Link at cap 20 (Req 8.5)
+     ------------------------------------------------------------------ */
+  function updateAddButtonState() {
+    var addBtn = document.getElementById('link-add');
+    var capMsg = document.getElementById('link-cap-message');
+    if (!addBtn || !capMsg) return;
+
+    if (links.length >= MAX_LINKS) {
+      addBtn.disabled = true;
+      capMsg.textContent = 'Maximum of 20 links reached.';
+    } else {
+      addBtn.disabled = false;
+      capMsg.textContent = '';
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     addLink — validate label & URL, enforce cap, persist, re-render (Req 8.1–8.5, 8.8)
+     @param {string} label
+     @param {string} url
+     ------------------------------------------------------------------ */
+  function addLink(label, url) {
+    var labelResult = validateLabel(label);
+    var urlResult   = validateUrl(url);
+    var labelErrorEl = document.getElementById('link-label-error');
+    var urlErrorEl   = document.getElementById('link-url-error');
+
+    /* Clear previous inline errors */
+    if (labelErrorEl) labelErrorEl.textContent = '';
+    if (urlErrorEl)   urlErrorEl.textContent   = '';
+
+    if (!labelResult.valid) {
+      if (labelErrorEl) labelErrorEl.textContent = labelResult.error;
+      return;
+    }
+
+    if (!urlResult.valid) {
+      if (urlErrorEl) urlErrorEl.textContent = urlResult.error;
+      return;
+    }
+
+    /* Enforce 20-link cap */
+    if (links.length >= MAX_LINKS) {
+      updateAddButtonState();
+      return;
+    }
+
+    var newLink = {
+      id:    generateId(),
+      label: label.trim(),
+      url:   url.trim(),
+    };
+
+    links.push(newLink);
+    saveLinks(links);
+    renderLinkList();
+
+    /* Clear input fields after successful add */
+    var labelInput = document.getElementById('link-label-input');
+    var urlInput   = document.getElementById('link-url-input');
+    if (labelInput) labelInput.value = '';
+    if (urlInput)   urlInput.value   = '';
+  }
+
+  /* ------------------------------------------------------------------
+     deleteLink — remove by id, persist, re-render (Req 8.7, 8.8)
+     @param {string} id
+     ------------------------------------------------------------------ */
+  function deleteLink(id) {
+    links = links.filter(function (link) {
+      return link.id !== id;
+    });
+    saveLinks(links);
+    renderLinkList();
+  }
+
+  /* ------------------------------------------------------------------
+     handleListClick — delegated click handler for #link-list (Req 8.6, 8.7)
+     data-action="open"  → window.open with '_blank', 'noopener,noreferrer'
+     data-action="delete" → deleteLink()
+     ------------------------------------------------------------------ */
+  function handleListClick(event) {
+    var target = event.target;
+    var action = target.dataset.action;
+    var id     = target.dataset.id;
+    if (!action || !id) return;
+
+    event.preventDefault();
+
+    if (action === 'delete') {
+      deleteLink(id);
+    } else if (action === 'open') {
+      var link = links.find(function (l) { return l.id === id; });
+      if (link) {
+        window.open(link.url, '_blank', 'noopener,noreferrer');
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     init — wire DOM events, load initial state (Req 8.1, 8.9, 8.10)
+     @param {string}  [containerId]  — unused (DOM wired by ID); kept for API compat
+     @param {Link[]}  [initialLinks] — optional preloaded links
+     ------------------------------------------------------------------ */
+  function init(containerId, initialLinks) {
+    links = (initialLinks !== undefined) ? initialLinks : loadLinks();
+    renderLinkList();
+
+    /* #link-add click → addLink */
+    var addBtn = document.getElementById('link-add');
+    if (addBtn) {
+      addBtn.addEventListener('click', function () {
+        var labelInput = document.getElementById('link-label-input');
+        var urlInput   = document.getElementById('link-url-input');
+        addLink(labelInput ? labelInput.value : '', urlInput ? urlInput.value : '');
+      });
+    }
+
+    /* #link-list delegated click → open or delete */
+    var listEl = document.getElementById('link-list');
+    if (listEl) {
+      listEl.addEventListener('click', handleListClick);
+    }
+
+    /* Clear inline errors on input change */
+    var labelInput   = document.getElementById('link-label-input');
+    var urlInput     = document.getElementById('link-url-input');
+    var labelErrorEl = document.getElementById('link-label-error');
+    var urlErrorEl   = document.getElementById('link-url-error');
+
+    if (labelInput && labelErrorEl) {
+      labelInput.addEventListener('input', function () {
+        labelErrorEl.textContent = '';
+      });
+    }
+
+    if (urlInput && urlErrorEl) {
+      urlInput.addEventListener('input', function () {
+        urlErrorEl.textContent = '';
+      });
+    }
+  }
+
+  /* ---- Public API ---- */
+  return {
+    init:         init,
+    addLink:      addLink,
+    deleteLink:   deleteLink,
+    loadLinks:    loadLinks,
+    saveLinks:    saveLinks,
+    validateLabel: validateLabel,
+    validateUrl:  validateUrl,
+  };
+})();
+
+/* =============================================================
+   App — boot sequence (Req 10.2, 12.1)
+   ============================================================= */
+const App = (function () {
+
+  function init() {
+    // 1. Wire theme toggle button
+    var themeToggleBtn = document.getElementById('theme-toggle');
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', function () {
+        ThemeService.toggle();
+      });
+    }
+
+    // 2. Initialize all widgets with hydrated state
+    GreetingWidget.init();
+    TimerWidget.init();
+    TodoWidget.init();
+    QuickLinksWidget.init('quick-links');
+  }
+
+  return { init: init };
+})();
+
 document.addEventListener('DOMContentLoaded', function () {
-  TimerWidget.init();
+  App.init();
 });

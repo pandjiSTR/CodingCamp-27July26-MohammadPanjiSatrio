@@ -1,0 +1,14 @@
+{
+  "project": "To-Do Life Dashboard",
+  "columns": ["Backlog", "Ready", "In Progress", "Review", "Done"],
+  "cards": [
+    { "id": 1, "title": "TodoWidget implementation (js/app.js)", "column": "Done", "assignee": "orchestrator-frontend", "priority": "high" },
+    { "id": 2, "title": "QuickLinksWidget implementation (js/app.js)", "column": "Done", "assignee": "orchestrator-frontend", "priority": "high" },
+    { "id": 3, "title": "TodoWidget tests (Properties 10-15 + unit)", "column": "Done", "assignee": "orchestrator-testing", "priority": "high" },
+    { "id": 4, "title": "QuickLinksWidget tests (Properties 16-18 + unit)", "column": "Done", "assignee": "orchestrator-testing", "priority": "high" },
+    { "id": 5, "title": "App.init & final wiring", "column": "Done", "assignee": "orchestrator-frontend", "priority": "high" },
+    { "id": 6, "title": "Integration tests for App.init", "column": "Done", "assignee": "orchestrator-testing", "priority": "high" },
+    { "id": 7, "title": "Quality review & final verification", "column": "Done", "assignee": "orchestrator-quality", "priority": "high" }
+  ],
+  "wip_limits": { "In Progress": 4, "Review": 2 }
+}
