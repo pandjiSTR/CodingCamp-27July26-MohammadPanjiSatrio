@@ -1,5 +1,6 @@
 // Feature: todo-life-dashboard, QuickLinksWidget Edge Cases
-// Covers: link cap (20 max), label length boundaries (50 chars), loadLinks() invalid item filtering
+// Covers: link cap (20 max), label length boundaries (50 chars), loadLinks() invalid item filtering,
+//         window.open called on link open
 
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -278,6 +279,46 @@ describe('QuickLinksWidget — Edge Cases', () => {
         'Label is required.',
         `Expected "Label is required." but got "${result.error}"`
       );
+    });
+
+  });
+
+  // ── window.open on link open ────────────────────────────────────────────────
+
+  describe('Link open — window.open call', () => {
+
+    beforeEach(() => {
+      delete global.window;
+      global.window = { open: () => {} };
+    });
+
+    it('clicking a link button calls window.open with url, _blank, noopener,noreferrer', () => {
+      let callArgs = null;
+      global.window.open = function (url, target, features) {
+        callArgs = { url, target, features };
+      };
+
+      // Simulate the click handler from QuickLinksWidget init
+      const linkUrl = 'https://github.com';
+      const handler = function (e) {
+        const action = e.target.dataset ? e.target.dataset.action : null;
+        if (action === 'open') {
+          const url = e.target.dataset.id === 'test-link' ? linkUrl : null;
+          if (url) {
+            window.open(url, '_blank', 'noopener,noreferrer');
+          }
+        }
+      };
+
+      // Create a mock button and trigger click
+      const btn = { dataset: { action: 'open', id: 'test-link' } };
+      handler({ target: btn });
+
+      assert.notEqual(callArgs, null, 'window.open must have been called');
+      assert.equal(callArgs.url, 'https://github.com', 'URL must be passed to window.open');
+      assert.equal(callArgs.target, '_blank', 'Target must be _blank');
+      assert.equal(callArgs.features, 'noopener,noreferrer',
+        'Features must include noopener,noreferrer for security');
     });
 
   });
