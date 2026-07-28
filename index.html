@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>To-Do Life Dashboard</title>
+
+    <!--
+      Inline theme script — MUST remain self-contained and execute before
+      the CSSOM is built to prevent a flash-of-default-theme.
+      Requirements: 9.5
+    -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('tld_theme');
+          if (stored === 'dark') {
+            document.documentElement.classList.add('theme-dark');
+          }
+        } catch (e) {
+          // localStorage unavailable — remain on default light theme
+        }
+      })();
+    </script>
+
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <!--
+      Skip-navigation link for keyboard users (WCAG 2.4.1 Bypass Blocks).
+      Requirements: 11.2
+    -->
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header" role="banner">
+      <h1 class="site-title">To-Do Life Dashboard</h1>
+
+      <!--
+        Theme toggle — visible and accessible from all widget areas.
+        Requirements: 9.1, 9.5
+      -->
+      <button
+        id="theme-toggle"
+        class="btn btn--icon"
+        type="button"
+        aria-label="Toggle dark/light theme"
+        aria-pressed="false"
+      >
+        <span class="theme-toggle__icon theme-toggle__icon--light" aria-hidden="true">☀️</span>
+        <span class="theme-toggle__icon theme-toggle__icon--dark" aria-hidden="true">🌙</span>
+        <span class="theme-toggle__label">Toggle Theme</span>
+      </button>
+    </header>
+
+    <main id="main-content" role="main">
+      <!--
+        Greeting Widget
+        Requirements: 1.1, 1.2, 1.3, 2.1 — real-time clock, date, greeting, custom name
+      -->
+      <section
+        id="greeting"
+        class="widget widget--greeting"
+        role="region"
+        aria-label="Greeting and Clock"
+      >
+        <div class="widget__body">
+          <div id="greeting-time" class="greeting__time" aria-live="polite" aria-atomic="true">
+            --:--:--
+          </div>
+          <div id="greeting-date" class="greeting__date" aria-live="polite" aria-atomic="true">
+            ---
+          </div>
+          <p id="greeting-text" class="greeting__message" aria-live="polite">
+            Good Morning
+          </p>
+          <div class="greeting__name-form">
+            <label for="name-input" class="form-label">Your name</label>
+            <div class="input-group">
+              <input
+                id="name-input"
+                class="form-input"
+                type="text"
+                placeholder="Enter your name"
+                maxlength="50"
+                autocomplete="name"
+                aria-describedby="name-error"
+              />
+              <button id="name-save" class="btn btn--primary" type="button">Save</button>
+            </div>
+            <span
+              id="name-error"
+              class="form-error"
+              role="alert"
+              aria-live="assertive"
+            ></span>
+          </div>
+        </div>
+      </section>
+
+      <!--
+        Focus Timer (Pomodoro)
+        Requirements: 3.1–3.8, 4.1–4.5
+      -->
+      <section
+        id="timer"
+        class="widget widget--timer"
+        role="region"
+        aria-label="Focus Timer"
+      >
+        <div class="widget__header">
+          <h2 class="widget__title">Focus Timer</h2>
+        </div>
+        <div class="widget__body">
+          <div
+            id="timer-display"
+            class="timer__display"
+            aria-live="off"
+            aria-label="Timer display"
+          >
+            25:00
+          </div>
+          <div class="timer__controls" role="group" aria-label="Timer controls">
+            <button id="timer-start" class="btn btn--primary" type="button">Start</button>
+            <button id="timer-stop" class="btn btn--secondary" type="button">Stop</button>
+            <button id="timer-reset" class="btn btn--ghost" type="button">Reset</button>
+          </div>
+          <div class="timer__duration-form">
+            <label for="duration-input" class="form-label">
+              Duration (1–120 min)
+            </label>
+            <div class="input-group">
+              <input
+                id="duration-input"
+                class="form-input form-input--small"
+                type="number"
+                min="1"
+                max="120"
+                value="25"
+                aria-describedby="duration-error"
+              />
+              <button id="duration-save" class="btn btn--primary" type="button">Set</button>
+            </div>
+            <span
+              id="duration-error"
+              class="form-error"
+              role="alert"
+              aria-live="assertive"
+            ></span>
+          </div>
+        </div>
+      </section>
+
+      <!--
+        To-Do List
+        Requirements: 5.1–5.11, 6.1–6.4, 7.1–7.5
+      -->
+      <section
+        id="todo"
+        class="widget widget--todo"
+        role="region"
+        aria-label="To-Do List"
+      >
+        <div class="widget__header">
+          <h2 class="widget__title">To-Do List</h2>
+          <div class="todo__sort-control">
+            <label for="sort-select" class="form-label">Sort:</label>
+            <select
+              id="sort-select"
+              class="form-select"
+              aria-label="Sort tasks"
+            >
+              <option value="default">Default (creation order)</option>
+              <option value="alpha">Alphabetical (A–Z)</option>
+              <option value="completed-last">Completed last</option>
+            </select>
+          </div>
+        </div>
+        <div class="widget__body">
+          <div class="todo__add-form">
+            <label for="task-input" class="form-label visually-hidden">New task</label>
+            <div class="input-group">
+              <input
+                id="task-input"
+                class="form-input"
+                type="text"
+                placeholder="Add a new task…"
+                maxlength="200"
+                aria-describedby="task-error"
+              />
+              <button id="task-add" class="btn btn--primary" type="button">Add</button>
+            </div>
+            <span
+              id="task-error"
+              class="form-error"
+              role="alert"
+              aria-live="assertive"
+            ></span>
+          </div>
+          <ul
+            id="task-list"
+            class="task-list"
+            role="list"
+            aria-label="Task list"
+            aria-live="polite"
+          ></ul>
+        </div>
+      </section>
+
+      <!--
+        Quick Links
+        Requirements: 8.1–8.10
+      -->
+      <section
+        id="quick-links"
+        class="widget widget--quick-links"
+        role="region"
+        aria-label="Quick Links"
+      >
+        <div class="widget__header">
+          <h2 class="widget__title">Quick Links</h2>
+        </div>
+        <div class="widget__body">
+          <div class="quick-links__add-form">
+            <div class="form-row">
+              <div class="form-field">
+                <label for="link-label-input" class="form-label">Label</label>
+                <input
+                  id="link-label-input"
+                  class="form-input"
+                  type="text"
+                  placeholder="e.g. GitHub"
+                  maxlength="50"
+                  aria-describedby="link-label-error"
+                />
+                <span
+                  id="link-label-error"
+                  class="form-error"
+                  role="alert"
+                  aria-live="assertive"
+                ></span>
+              </div>
+              <div class="form-field">
+                <label for="link-url-input" class="form-label">URL</label>
+                <input
+                  id="link-url-input"
+                  class="form-input"
+                  type="url"
+                  placeholder="https://example.com"
+                  aria-describedby="link-url-error"
+                />
+                <span
+                  id="link-url-error"
+                  class="form-error"
+                  role="alert"
+                  aria-live="assertive"
+                ></span>
+              </div>
+            </div>
+            <div class="form-row form-row--actions">
+              <button id="link-add" class="btn btn--primary" type="button">Add Link</button>
+              <span
+                id="link-cap-message"
+                class="form-error"
+                role="status"
+                aria-live="polite"
+              ></span>
+            </div>
+          </div>
+          <div
+            id="link-list"
+            class="link-list"
+            role="list"
+            aria-label="Quick links list"
+            aria-live="polite"
+          ></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" role="contentinfo">
+      <p class="site-footer__text">To-Do Life Dashboard &mdash; all data stored locally.</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+  </body>
+</html>

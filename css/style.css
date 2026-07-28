@@ -1,0 +1,911 @@
+/* =============================================================
+   To-Do Life Dashboard — css/style.css
+   Requirements: 9.1, 9.2, 9.3, 12.1, 12.2, 12.3, 12.4
+   ============================================================= */
+
+/* -------------------------------------------------------------
+   1. CSS Custom Properties — Light Theme (Req 9.1, 9.2, 9.3)
+   ------------------------------------------------------------- */
+:root {
+  /* Color tokens */
+  --color-bg:       #f0f2f5;
+  --color-surface:  #ffffff;
+  --color-text:     #1a1a2e;
+  --color-text-muted: #5a5a72;
+  --color-accent:   #4f46e5;
+  --color-accent-hover: #4338ca;
+  --color-border:   #d1d5db;
+  --color-danger:   #dc2626;
+  --color-success:  #16a34a;
+
+  /* Typography tokens (Req 12.4: body ≥ 14px) */
+  --font-family:    'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-size-xs:   0.75rem;    /* 12px */
+  --font-size-sm:   0.875rem;   /* 14px — minimum body size */
+  --font-size-base: 1rem;       /* 16px */
+  --font-size-lg:   1.125rem;   /* 18px */
+  --font-size-xl:   1.25rem;    /* 20px */
+  --font-size-2xl:  1.5rem;     /* 24px */
+  --font-size-3xl:  2rem;       /* 32px */
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --line-height-tight: 1.25;
+  --line-height-base:  1.5;
+
+  /* Spacing tokens */
+  --space-1:  0.25rem;   /* 4px */
+  --space-2:  0.5rem;    /* 8px */
+  --space-3:  0.75rem;   /* 12px */
+  --space-4:  1rem;      /* 16px */
+  --space-5:  1.25rem;   /* 20px */
+  --space-6:  1.5rem;    /* 24px */
+  --space-8:  2rem;      /* 32px */
+  --space-10: 2.5rem;    /* 40px */
+  --space-12: 3rem;      /* 48px */
+
+  /* Card / panel tokens */
+  --radius-sm:  0.375rem;  /* 6px */
+  --radius-md:  0.625rem;  /* 10px */
+  --radius-lg:  0.875rem;  /* 14px */
+  --shadow-sm:  0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md:  0 4px 12px rgba(0, 0, 0, 0.10), 0 2px 4px rgba(0, 0, 0, 0.06);
+
+  /* Transition (Req 9.2, 9.3: theme switch ≤ 200ms) */
+  --transition-theme: background-color 150ms ease, color 150ms ease,
+                      border-color 150ms ease, box-shadow 150ms ease;
+  --transition-fast:  100ms ease;
+  --transition-base:  150ms ease;
+
+  /* Layout */
+  --max-width: 1600px;
+  --grid-gap:  var(--space-6);
+}
+
+/* -------------------------------------------------------------
+   2. Dark Theme Overrides — applied via .theme-dark on <html>
+      (Req 9.1, 9.2, 9.3)
+   ------------------------------------------------------------- */
+.theme-dark {
+  --color-bg:       #0f1117;
+  --color-surface:  #1c1e2a;
+  --color-text:     #e8eaf6;
+  --color-text-muted: #9095b0;
+  --color-accent:   #818cf8;
+  --color-accent-hover: #a5b4fc;
+  --color-border:   #2d2f3e;
+  --color-danger:   #f87171;
+  --color-success:  #4ade80;
+  --shadow-sm:  0 1px 3px rgba(0, 0, 0, 0.30), 0 1px 2px rgba(0, 0, 0, 0.20);
+  --shadow-md:  0 4px 12px rgba(0, 0, 0, 0.40), 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+/* -------------------------------------------------------------
+   3. Base Reset (Req 12.4)
+   ------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm); /* 14px — meets Req 12.4 */
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-base);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  min-height: 100dvh;
+  transition: var(--transition-theme);
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  overflow-wrap: break-word;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: color var(--transition-base);
+}
+
+a:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+/* -------------------------------------------------------------
+   4. Accessibility — focus-visible styles (Req 11.2, 12.2)
+   ------------------------------------------------------------- */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+/* Ensure focus-visible works even in dark mode */
+.theme-dark :focus-visible {
+  outline-color: var(--color-accent);
+}
+
+/* -------------------------------------------------------------
+   5. Typography scale
+   ------------------------------------------------------------- */
+h1 { font-size: var(--font-size-3xl); font-weight: var(--font-weight-bold);    line-height: var(--line-height-tight); }
+h2 { font-size: var(--font-size-2xl); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); }
+h3 { font-size: var(--font-size-xl);  font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); }
+h4 { font-size: var(--font-size-lg);  font-weight: var(--font-weight-medium);   line-height: var(--line-height-tight); }
+h5 { font-size: var(--font-size-base); font-weight: var(--font-weight-medium);  line-height: var(--line-height-base); }
+h6 { font-size: var(--font-size-sm);   font-weight: var(--font-weight-medium);  line-height: var(--line-height-base); }
+
+/* Muted / secondary text */
+.text-muted {
+  color: var(--color-text-muted);
+  transition: color var(--transition-theme);
+}
+
+/* -------------------------------------------------------------
+   6. App shell — header and main page layout
+   ------------------------------------------------------------- */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-3) var(--space-6);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  transition: var(--transition-theme);
+  box-shadow: var(--shadow-sm);
+}
+
+.app-main {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+  width: 100%;
+}
+
+/* -------------------------------------------------------------
+   7. Responsive Grid Layout (Req 12.2: 320px – 1920px)
+   ------------------------------------------------------------- */
+
+/* Mobile-first base: single column (320px+) */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "greeting"
+    "timer"
+    "todo"
+    "quick-links";
+  gap: var(--grid-gap);
+  width: 100%;
+}
+
+/* Tablet: 768px — two-column layout */
+@media (min-width: 768px) {
+  .app-main {
+    padding: var(--space-8) var(--space-6);
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "greeting  timer"
+      "todo      todo"
+      "quick-links quick-links";
+  }
+}
+
+/* Desktop: 1280px — four-column balanced layout */
+@media (min-width: 1280px) {
+  .app-main {
+    padding: var(--space-10) var(--space-8);
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr 1fr 2fr;
+    grid-template-areas:
+      "greeting  timer  todo"
+      "quick-links quick-links todo";
+  }
+}
+
+/* Wide: 1920px — full-width balanced layout */
+@media (min-width: 1920px) {
+  .app-main {
+    padding: var(--space-12) var(--space-10);
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr 1fr 2fr 1fr;
+    grid-template-areas:
+      "greeting timer todo quick-links";
+  }
+}
+
+/* -------------------------------------------------------------
+   8. Widget card / panel base  (Req 12.3)
+      Each widget is a distinct bounded card region
+   ------------------------------------------------------------- */
+.widget {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  transition: var(--transition-theme), box-shadow var(--transition-base);
+}
+
+.widget:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.widget__title {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  transition: color var(--transition-theme);
+}
+
+/* Grid area assignments */
+#greeting    { grid-area: greeting; }
+#timer       { grid-area: timer; }
+#todo        { grid-area: todo; }
+#quick-links { grid-area: quick-links; }
+
+/* -------------------------------------------------------------
+   9. Greeting Widget — #greeting
+   ------------------------------------------------------------- */
+#greeting .greeting__clock {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.02em;
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-height-tight);
+  transition: color var(--transition-theme);
+}
+
+#greeting .greeting__date {
+  font-size: var(--font-size-base);
+  color: var(--color-text-muted);
+  transition: color var(--transition-theme);
+}
+
+#greeting .greeting__message {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+}
+
+#greeting .greeting__name-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+#greeting .greeting__name-input {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: var(--transition-theme), border-color var(--transition-base);
+}
+
+#greeting .greeting__name-input:focus-visible {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+#greeting .greeting__validation {
+  font-size: var(--font-size-xs);
+  color: var(--color-danger);
+  min-height: 1.2em;
+}
+
+/* -------------------------------------------------------------
+   10. Timer Widget — #timer
+   ------------------------------------------------------------- */
+#timer .timer__display {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--color-text);
+  line-height: var(--line-height-tight);
+  padding: var(--space-4) 0;
+  transition: color var(--transition-theme);
+}
+
+#timer .timer__display--running {
+  color: var(--color-success);
+}
+
+#timer .timer__display--complete {
+  color: var(--color-danger);
+}
+
+#timer .timer__controls {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+#timer .timer__duration-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+#timer .timer__duration-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+#timer .timer__duration-input {
+  width: 5rem;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  text-align: center;
+  transition: var(--transition-theme), border-color var(--transition-base);
+}
+
+#timer .timer__duration-input:focus-visible {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+#timer .timer__validation {
+  font-size: var(--font-size-xs);
+  color: var(--color-danger);
+  min-height: 1.2em;
+}
+
+/* -------------------------------------------------------------
+   11. Todo Widget — #todo
+   ------------------------------------------------------------- */
+#todo .todo__add-form {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+#todo .todo__add-input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: var(--transition-theme), border-color var(--transition-base);
+}
+
+#todo .todo__add-input:focus-visible {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+#todo .todo__validation {
+  font-size: var(--font-size-xs);
+  color: var(--color-danger);
+  min-height: 1.2em;
+}
+
+#todo .todo__sort-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+#todo .todo__sort-label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+#todo .todo__sort-select {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: var(--transition-theme), border-color var(--transition-base);
+}
+
+#todo .todo__sort-select:focus-visible {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+#todo .todo__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 60vh;
+  overflow-y: auto;
+  padding-right: var(--space-1);
+}
+
+/* Scrollbar styling */
+#todo .todo__list::-webkit-scrollbar {
+  width: 6px;
+}
+#todo .todo__list::-webkit-scrollbar-track {
+  background: transparent;
+}
+#todo .todo__list::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 3px;
+}
+
+#todo .todo__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: var(--transition-theme), border-color var(--transition-base);
+}
+
+#todo .todo__item:hover {
+  border-color: var(--color-accent);
+}
+
+#todo .todo__item-checkbox {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  cursor: pointer;
+  accent-color: var(--color-accent);
+}
+
+#todo .todo__item-text {
+  flex: 1;
+  font-size: var(--font-size-sm);
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+#todo .todo__item-text.completed {
+  text-decoration: line-through;
+  color: var(--color-text-muted);
+}
+
+#todo .todo__item-edit-input {
+  flex: 1;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--font-size-sm);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  min-width: 0;
+  transition: var(--transition-theme);
+}
+
+#todo .todo__item-edit-input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+#todo .todo__item-actions {
+  display: flex;
+  gap: var(--space-1);
+  flex-shrink: 0;
+}
+
+#todo .todo__empty {
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  padding: var(--space-8) 0;
+}
+
+/* -------------------------------------------------------------
+   12. Quick Links Widget — #quick-links
+   ------------------------------------------------------------- */
+#quick-links .links__add-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+#quick-links .links__add-row {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+#quick-links .links__input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: var(--transition-theme), border-color var(--transition-base);
+}
+
+#quick-links .links__input:focus-visible {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+#quick-links .links__validation {
+  font-size: var(--font-size-xs);
+  color: var(--color-danger);
+  min-height: 1.2em;
+}
+
+#quick-links .links__cap-message {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+#quick-links .links__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+#quick-links .links__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+#quick-links .links__btn {
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  background-color: var(--color-accent);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+  transition: background-color var(--transition-base), opacity var(--transition-base);
+}
+
+#quick-links .links__btn:hover {
+  background-color: var(--color-accent-hover);
+}
+
+#quick-links .links__btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+#quick-links .links__delete-btn {
+  padding: var(--space-1);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transition: color var(--transition-base), background-color var(--transition-base);
+}
+
+#quick-links .links__delete-btn:hover {
+  color: var(--color-danger);
+  background-color: rgba(220, 38, 38, 0.1);
+}
+
+#quick-links .links__delete-btn:focus-visible {
+  outline: 2px solid var(--color-danger);
+  outline-offset: 2px;
+}
+
+#quick-links .links__empty {
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  padding: var(--space-6) 0;
+  width: 100%;
+}
+
+/* -------------------------------------------------------------
+   13. Shared Button Styles
+   ------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--transition-base),
+              border-color var(--transition-base),
+              color var(--transition-base),
+              opacity var(--transition-base);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Primary */
+.btn--primary {
+  background-color: var(--color-accent);
+  color: #ffffff;
+  border-color: var(--color-accent);
+}
+.btn--primary:hover:not(:disabled) {
+  background-color: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+/* Secondary / ghost */
+.btn--secondary {
+  background-color: transparent;
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.btn--secondary:hover:not(:disabled) {
+  background-color: var(--color-accent);
+  color: #ffffff;
+}
+
+/* Danger */
+.btn--danger {
+  background-color: transparent;
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+.btn--danger:hover:not(:disabled) {
+  background-color: var(--color-danger);
+  color: #ffffff;
+}
+
+/* Icon-only small button */
+.btn--icon {
+  padding: var(--space-1);
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted);
+  border-radius: var(--radius-sm);
+}
+.btn--icon:hover:not(:disabled) {
+  color: var(--color-text);
+  background-color: var(--color-border);
+}
+
+/* -------------------------------------------------------------
+   14. Theme Toggle Button (Req 9.1, 9.5)
+   ------------------------------------------------------------- */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: var(--transition-theme),
+              border-color var(--transition-base),
+              box-shadow var(--transition-base);
+}
+
+.theme-toggle:hover {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.15);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* -------------------------------------------------------------
+   15. Toast notification (Req 10.5)
+   ------------------------------------------------------------- */
+.toast-container {
+  position: fixed;
+  bottom: var(--space-6);
+  right: var(--space-6);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-danger);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-5);
+  font-size: var(--font-size-sm);
+  box-shadow: var(--shadow-md);
+  max-width: 360px;
+  animation: toast-in 150ms ease forwards;
+  transition: var(--transition-theme);
+}
+
+.toast.fade-out {
+  animation: toast-out 200ms ease forwards;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes toast-out {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(8px); }
+}
+
+/* -------------------------------------------------------------
+   16. Validation / alert messages
+   ------------------------------------------------------------- */
+[role="alert"] {
+  font-size: var(--font-size-xs);
+  color: var(--color-danger);
+  min-height: 1.2em;
+  transition: color var(--transition-theme);
+}
+
+[role="alert"]:empty {
+  /* Reserve space even when no message is shown */
+  visibility: hidden;
+}
+
+/* -------------------------------------------------------------
+   17. Responsive fine-tuning for narrow viewports (320px+)
+   ------------------------------------------------------------- */
+@media (max-width: 480px) {
+  .app-header {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .widget {
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+  }
+
+  #greeting .greeting__clock {
+    font-size: var(--font-size-2xl);
+  }
+
+  #timer .timer__display {
+    font-size: var(--font-size-2xl);
+  }
+
+  #quick-links .links__btn {
+    max-width: 120px;
+  }
+
+  .toast-container {
+    right: var(--space-4);
+    bottom: var(--space-4);
+    left: var(--space-4);
+  }
+
+  .toast {
+    max-width: 100%;
+  }
+}
+
+/* -------------------------------------------------------------
+   18. Print styles — minimal, hides interactive chrome
+   ------------------------------------------------------------- */
+@media print {
+  .app-header,
+  .theme-toggle,
+  .btn,
+  .toast-container {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .widget {
+    border: 1px solid #ccc;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}
