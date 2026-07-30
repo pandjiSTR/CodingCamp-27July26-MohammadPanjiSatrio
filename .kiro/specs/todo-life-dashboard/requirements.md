@@ -4,11 +4,6 @@
 
 The To-Do Life Dashboard is a client-side web application that serves as a personal productivity homepage. It provides users with a real-time clock, a greeting, a focus (Pomodoro) timer, a to-do list, and quick-access links to favorite websites — all stored locally in the browser with no backend required. The application is built with HTML, CSS, and Vanilla JavaScript, and must function as both a standalone web page and a browser extension across Chrome, Firefox, Edge, and Safari.
 
-Three optional challenges have been selected for this MVP:
-- Custom name in greeting
-- Prevent duplicate tasks
-- Sort tasks
-
 ---
 
 ## Glossary
